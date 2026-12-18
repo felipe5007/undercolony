@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
+const p = await b.newPage({ viewport: { width: 960, height: 540 } });
+const errs = []; p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('#menu:not([hidden])', { timeout: 120000 });
+await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
+await p.click('#btn-new'); await p.waitForTimeout(300);
+const before = await p.evaluate(() => { __uc.engine.stop(); for (let i = 0; i < 30 * 90; i++) __uc.step(1, 1/30); const W = __uc.world; W.player.water = 0.42; return { ants: W.ants.length, critters: W.eco.critters.length, aphids: W.eco.aphids.length, hour: W.weather.hourText, water: W.player.water, puddles: W.surface.puddles.map(q => q.fill.toFixed(3)).join(','), items: W.colony.items ? W.colony.items.length : null }; });
+await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+const saved = await p.evaluate(() => { const k = Object.keys(localStorage).find(k => k.includes('save')); return k ? localStorage.getItem(k).length : 0; });
+await p.reload(); await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
+await p.click('#btn-continue'); await p.waitForTimeout(500);
+const after = await p.evaluate(() => { const W = __uc.world; return { ants: W.ants.length, critters: W.eco.critters.length, aphids: W.eco.aphids.length, hour: W.weather.hourText, water: W.player.water, puddles: W.surface.puddles.map(q => q.fill.toFixed(3)).join(','), items: W.colony.items ? W.colony.items.length : null }; });
+const run = await p.evaluate(() => { __uc.engine.stop(); for (let i = 0; i < 30 * 30; i++) __uc.step(1, 1/30); return __uc.world.ants.length; });
+console.log(JSON.stringify({ before, saved, after, run })); console.log(errs.join('\n')); await b.close();

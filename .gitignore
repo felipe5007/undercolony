@@ -1,0 +1,26 @@
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Dependencias y salidas de pruebas (devtools usa playwright-core)
+node_modules/
+package-lock.json
+screenshots/
+*.png
+*.log
+
+# Paquetes y temporales
+*.zip
+*.tmp
+.cache/
+
+# Secretos
+.env
+.env.*
+*.pem
+*.key
